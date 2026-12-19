@@ -4,6 +4,7 @@ const componentEntries = {
   "table/index": "src/table/index.ts",
   "modal/index": "src/modal/index.ts",
   "sidebar/index": "src/sidebar/index.ts",
+  "overlay/index": "src/overlay/index.ts",
   "toast/index": "src/toast/index.ts",
 };
 
@@ -15,6 +16,7 @@ export default defineConfig({
     "modal/styles": "src/modal/styles.css",
   },
   format: ["esm", "cjs"],
+  splitting: true,
   dts: { entry: componentEntries },
   sourcemap: true,
   clean: true,

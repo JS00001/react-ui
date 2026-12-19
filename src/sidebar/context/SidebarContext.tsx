@@ -2,8 +2,7 @@ import { createPortal } from "react-dom";
 import { AnimatePresence } from "motion/react";
 import { createContext, useCallback, useEffect, useState } from "react";
 
-import SidebarBackdrop from "@/sidebar/components/SidebarBackdrop";
-
+import type { ReactNode } from "react";
 import type {
   OpenSidebar,
   OpenSidebarArgs,
@@ -12,15 +11,21 @@ import type {
   SidebarProviderProps,
 } from "@/sidebar/types";
 
+import SidebarBackdrop from "@/sidebar/components/SidebarBackdrop";
+
+type SidebarProviderRootProps<Sidebars extends SidebarComponents> = Omit<SidebarProviderProps<Sidebars>, "children"> & {
+  children: (stack: ReactNode) => ReactNode;
+};
+
 export const SidebarContext = createContext<SidebarContextType<SidebarComponents> | undefined>(undefined);
 
-export default function SidebarProvider<Sidebars extends SidebarComponents>({
+export function SidebarProviderRoot<Sidebars extends SidebarComponents>({
   children,
   sidebars,
   sidebarBackdropClassName,
   sidebarBackgroundColor = "#ffffff",
   sidebarBackdropColor = "rgb(0 0 0 / 50%)",
-}: SidebarProviderProps<Sidebars>) {
+}: SidebarProviderRootProps<Sidebars>) {
   const [entries, setEntries] = useState<OpenSidebar<Sidebars>[]>([]);
   const [container, setContainer] = useState<HTMLElement | null>(null);
 
@@ -79,10 +84,8 @@ export default function SidebarProvider<Sidebars extends SidebarComponents>({
 
   return (
     <SidebarContext.Provider value={context as unknown as SidebarContextType<SidebarComponents>}>
-      {children}
-
-      {container &&
-        createPortal(
+      {children(
+        container && createPortal(
           <div className="sencorp-sidebar-stack" style={{ position: "fixed", inset: 0, zIndex: 900, pointerEvents: "none" }}>
             <AnimatePresence>
               {hasOpenSidebars && <SidebarBackdrop key="sidebar-backdrop" />}
@@ -94,7 +97,21 @@ export default function SidebarProvider<Sidebars extends SidebarComponents>({
             </AnimatePresence>
           </div>,
           container,
-        )}
+        ),
+      )}
     </SidebarContext.Provider>
+  );
+}
+
+export default function SidebarProvider<Sidebars extends SidebarComponents>({ children, ...props }: SidebarProviderProps<Sidebars>) {
+  return (
+    <SidebarProviderRoot {...props}>
+      {(stack) => (
+        <>
+          {children}
+          {stack}
+        </>
+      )}
+    </SidebarProviderRoot>
   );
 }

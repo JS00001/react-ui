@@ -1,5 +1,5 @@
 import { createPortal } from "react-dom";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion, useIsPresent } from "motion/react";
 
 import type { MouseEvent } from "react";
@@ -10,8 +10,9 @@ import useModal from "@/modal/hooks/useModal";
 
 export default function Modal({ children, className, style, ...props }: ModalProps) {
   const isPresent = useIsPresent();
-  const { pop, modalBackgroundColor, modalBackdropColor, modalBackdropClassName } = useModal();
+  const backdropRef = useRef<HTMLDivElement>(null);
   const [container, setContainer] = useState<HTMLElement | null>(null);
+  const { pop, modalBackgroundColor, modalBackdropColor, modalBackdropClassName } = useModal();
 
   const handleBackdropClick = (event: MouseEvent<HTMLDivElement>) => {
     if (event.target !== event.currentTarget || !isPresent) return;
@@ -25,6 +26,7 @@ export default function Modal({ children, className, style, ...props }: ModalPro
     zIndex: 1000,
     display: "flex",
     justifyContent: "center",
+    outline: "none",
     backgroundColor: modalBackdropColor,
     pointerEvents: isPresent ? "auto" : "none",
   });
@@ -33,10 +35,19 @@ export default function Modal({ children, className, style, ...props }: ModalPro
     setContainer(document.body);
   }, []);
 
+  useEffect(() => {
+    const backdrop = backdropRef.current;
+    if (backdrop && !backdrop.contains(document.activeElement)) {
+      backdrop.focus();
+    }
+  }, [container]);
+
   if (!container) return null;
 
   return createPortal(
     <motion.div
+      ref={backdropRef}
+      tabIndex={-1}
       style={backdropStyles.style}
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}

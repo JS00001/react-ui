@@ -26,6 +26,8 @@ import "@sencorp/react-ui/styles.css";
 
 For modal styles only, import `@sencorp/react-ui/modal/styles.css` instead.
 
+If your app uses both modals and sidebars, use the [shared OverlayProvider](../README.md#using-modals-and-sidebars-together) to let them open each other.
+
 ## Complete example
 
 ```tsx

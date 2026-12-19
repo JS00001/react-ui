@@ -41,6 +41,16 @@
         "default": "./dist/sidebar/index.cjs"
       }
     },
+    "./overlay": {
+      "import": {
+        "types": "./dist/overlay/index.d.ts",
+        "default": "./dist/overlay/index.js"
+      },
+      "require": {
+        "types": "./dist/overlay/index.d.cts",
+        "default": "./dist/overlay/index.cjs"
+      }
+    },
     "./toast": {
       "import": {
         "types": "./dist/toast/index.d.ts",

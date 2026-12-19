@@ -20,6 +20,8 @@
 
 No stylesheet import is needed.
 
+If your app uses both modals and sidebars, use the [shared OverlayProvider](../README.md#using-modals-and-sidebars-together) to let them open each other.
+
 ## Complete example
 
 ```tsx
