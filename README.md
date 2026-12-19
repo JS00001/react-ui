@@ -21,6 +21,7 @@ Follow the setup guide for each component you want to use:
 | Table | `@sencorp/react-ui/table` | [Table](docs/table.md) |
 | Modal | `@sencorp/react-ui/modal` | [Modal](docs/modal.md) |
 | Sidebar | `@sencorp/react-ui/sidebar` | [Sidebar](docs/sidebar.md) |
+| Overlay provider | `@sencorp/react-ui/overlay` | [Modals and sidebars](#using-modals-and-sidebars-together) |
 | Toast | `@sencorp/react-ui/toast` | [Toast](docs/toast.md) |
 
 Import the shared stylesheet once at your app root. It includes styles for all components and does not require Tailwind:
@@ -45,6 +46,20 @@ For modals, register your components with `ModalProvider` at the app root and cr
 For sidebars, register your components with `SidebarProvider` at the app root and create a typed `useSidebar` wrapper.
 
 For toasts, mount `ToastProvider` once and call `toast.show()` with your content from any component or function.
+
+## Using modals and sidebars together
+
+Use `OverlayProvider` when your app opens modals from sidebars or sidebars from modals. Both components can access the same modal and sidebar hooks, and you can pass the existing modal and sidebar provider options to the shared provider.
+
+```tsx
+import { OverlayProvider } from "@sencorp/react-ui/overlay";
+
+<OverlayProvider modals={modals} sidebars={sidebars}>
+  <App />
+</OverlayProvider>
+```
+
+Continue to use `useModal` and `useSidebar` with your respective component registries. You can import both hooks and components from `@sencorp/react-ui/overlay`. Modals appear above sidebars, so close a modal when you want to transition directly to a sidebar.
 
 ## Try the demo
 

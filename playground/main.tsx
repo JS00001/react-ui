@@ -7,13 +7,12 @@ import "./styles.css";
 import "@sencorp/react-ui/styles.css";
 import type { TableColumn, TableRowComponentProps } from "@sencorp/react-ui/table";
 
-import { Sidebar, SidebarProvider, useSidebar as useLibrarySidebar } from "@sencorp/react-ui/sidebar";
-
-import { Modal, ModalProvider, useModal as useLibraryModal } from "@sencorp/react-ui/modal";
+import { Modal, Sidebar, OverlayProvider, useModal as useLibraryModal, useSidebar as useLibrarySidebar } from "@sencorp/react-ui/overlay";
 import { Table, TableRow, TableCell, TableThemeProvider, useTable, useTableContext } from "@sencorp/react-ui/table";
 
 function InfoModal() {
   const { open, close } = useModal();
+  const { open: openSidebar } = useSidebar();
 
   return (
     <Modal className="w-full max-w-xl rounded-lg p-6">
@@ -26,6 +25,16 @@ function InfoModal() {
           onClick={() => open("DANGER", { message: "This danger modal is above Info. Close it to return to Info." })}
         >
           Open danger on top
+        </button>
+        <button
+          type="button"
+          className="cursor-pointer rounded bg-gray-100 px-3 py-2"
+          onClick={() => {
+            close("INFO");
+            openSidebar("MEMBER", { name: "Alex" });
+          }}
+        >
+          Open member sidebar
         </button>
         <button type="button" className="cursor-pointer rounded bg-gray-100 px-3 py-2" onClick={() => close("INFO")}>
           Close
@@ -94,6 +103,7 @@ const useModal = () => useLibraryModal<typeof modals>();
 
 function MemberSidebar({ name }: { name: string }) {
   const { open, pop } = useSidebar();
+  const { open: openModal } = useModal();
 
   return (
     <Sidebar aria-labelledby="member-sidebar-title" className="p-6" style={{ width: "32rem" }}>
@@ -108,6 +118,9 @@ function MemberSidebar({ name }: { name: string }) {
           onClick={() => open("DETAILS", { name })}
         >
           Open details on top
+        </button>
+        <button type="button" className="cursor-pointer rounded bg-gray-100 px-3 py-2" onClick={() => openModal("INFO")}>
+          Open info modal
         </button>
         <button type="button" className="cursor-pointer rounded bg-gray-100 px-3 py-2" onClick={pop}>
           Close
@@ -312,8 +325,7 @@ function Playground() {
 
 createRoot(document.getElementById("root")!).render(
   <ToastProvider>
-  <ModalProvider modals={modals}>
-    <SidebarProvider sidebars={sidebars}>
+    <OverlayProvider modals={modals} sidebars={sidebars}>
       <TableThemeProvider
         tableCellClassName="border-t border-gray-200 px-2 py-2.5 items-center flex text-sm text-gray-800"
         tableHeaderCellClassName="p-2 bg-gray-100 text-xs font-medium text-gray-700"
@@ -322,7 +334,6 @@ createRoot(document.getElementById("root")!).render(
       >
         <Playground />
       </TableThemeProvider>
-    </SidebarProvider>
-  </ModalProvider>
+    </OverlayProvider>
   </ToastProvider>,
 );
